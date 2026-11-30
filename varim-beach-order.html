@@ -1473,12 +1473,15 @@ function fieldError(el, msg){
 }
 function formError(msg){
   const pad = document.querySelector("#screen-checkout .pad");
+  const existing = document.getElementById("formbanner");
+  if(existing) existing.remove();
   const b = document.createElement("div");
   b.id = "formbanner";
   b.className = "formbanner";
   b.textContent = msg;
-  pad.insertBefore(b, pad.firstChild);
-  window.scrollTo(0,0);
+  const agree = pad.querySelector(".agree");
+  if(agree) pad.insertBefore(b, agree); else pad.appendChild(b);
+  try { b.scrollIntoView({ behavior: "smooth", block: "center" }); } catch(e){}
 }
 
 function buildApiPayload(phoneOverride){
@@ -1537,7 +1540,8 @@ async function sendOrder(){
     document.getElementById("done-num").textContent = data && data.orderId ? ("Заказ № " + String(data.orderId).slice(0,8).toUpperCase()) : "";
     show("screen-done");
   } catch (err) {
-    formError("Не получилось отправить заказ: " + err.message + ". Попробуйте ещё раз.");
+    const netErr = /failed to fetch|network|load failed|net::/i.test(String(err && err.message));
+    formError(netErr ? "Проверьте подключение или попробуйте отключить VPN" : "Не получилось отправить заказ: " + err.message + ". Попробуйте ещё раз.");
     btn.disabled = false;
     btn.innerHTML = original;
   }
