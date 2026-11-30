@@ -279,8 +279,8 @@
 <section class="screen" id="screen-done">
   <div class="done">
     <div class="done__mark">✓</div>
-    <h2>Заказ принят</h2>
-    <p>Готовим и собираем. Позвоним, чтобы подтвердить.</p>
+    <h2 id="done-title">Заказ принят</h2>
+    <p id="done-sub">Готовим и собираем. Позвоним, чтобы подтвердить.</p>
     <p>Ориентировочно 30–40 минут.</p>
     <div class="done__num" id="done-num"></div>
     <button class="btn-again" data-go="menu">Заказать ещё</button>
@@ -1321,6 +1321,7 @@ async function sendOrder(){
     });
     const data = await resp.json().catch(function(){ return {}; });
     if(!resp.ok) throw new Error((data && (data.message || data.error)) || "Не удалось создать заказ");
+    if(data && data.orderId){ try { localStorage.setItem("varim_last_order", data.orderId); } catch(e){} }
     if(data && data.paymentLink){ location.href = data.paymentLink; return; }
     document.getElementById("done-num").textContent = data && data.orderId ? ("Заказ № " + String(data.orderId).slice(0,8).toUpperCase()) : "";
     show("screen-done");
@@ -1386,9 +1387,77 @@ document.querySelectorAll(".pay").forEach(function(p){
   });
 });
 
+function showDone(paid){
+  var t = document.getElementById("done-title");
+  var sub = document.getElementById("done-sub");
+  if(paid){
+    t.textContent = "Оплачено, спасибо!";
+    sub.textContent = "Платёж прошёл. Готовим и собираем — позвоним, чтобы подтвердить.";
+  } else {
+    t.textContent = "Заказ принят";
+    sub.textContent = "Готовим и собираем. Позвоним, чтобы подтвердить.";
+  }
+  show("screen-done");
+}
+
+function clearCart(){
+  Object.keys(ITEM).forEach(function(k){ ITEM[k].qty = 0; });
+  renderMenu(document.getElementById("search").value);
+  updateCart();
+}
+
+async function initPaymentReturn(){
+  var params = new URLSearchParams(location.search);
+  var pay = params.get("pay");
+  if(!pay) return false;
+  var orderId = null;
+  try { orderId = localStorage.getItem("varim_last_order"); } catch(e){}
+  try { history.replaceState(null, "", location.pathname); } catch(e){}
+  var num = orderId ? ("Заказ № " + String(orderId).slice(0,8).toUpperCase()) : "";
+  if(pay === "success"){
+    clearCart();
+    document.getElementById("done-num").textContent = num;
+    showDone(true);
+    return true;
+  }
+  if(pay === "fail"){
+    show("screen-checkout");
+    formError("Оплата не прошла. Попробуйте ещё раз — или выберите другой способ оплаты.");
+    return true;
+  }
+  // pending: проверяем статус
+  show("screen-checkout");
+  formError("Платёж обрабатывается… Это может занять до минуты. Не закрывайте страницу.");
+  if(orderId){
+    for(var i = 0; i < 20; i++){
+      await new Promise(function(r){ setTimeout(r, 3000); });
+      try {
+        var r = await fetch(API_BASE + "/payments/status/" + encodeURIComponent(orderId));
+        var st = await r.json();
+        if(st && st.paid){
+          var b = document.getElementById("formbanner");
+          if(b) b.remove();
+          clearCart();
+          document.getElementById("done-num").textContent = num;
+          showDone(true);
+          return true;
+        }
+        if(st && st.status && st.status.indexOf("payment_") === 0){
+          var b2 = document.getElementById("formbanner");
+          if(b2) b2.remove();
+          formError("Оплата не прошла. Попробуйте ещё раз.");
+          return true;
+        }
+      } catch(e){}
+    }
+  }
+  return true;
+}
+
 renderChips();
 renderMenu("");
 updateCart();
+initPaymentReturn();
 </script>
 </body>
 </html>
