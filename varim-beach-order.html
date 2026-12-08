@@ -92,7 +92,9 @@
     padding:10px 12px; min-height:52px;
   }
   .row + .row{margin-top:6px}
+  .row__main{flex:1 1 auto; min-width:0}
   .row__name{flex:1 1 auto; font-size:14.5px; line-height:1.25}
+  .row__ds{font-size:11.5px; color:var(--muted); margin-top:3px; line-height:1.3}
   .row__price{font-size:13.5px; font-weight:600; color:var(--olive); white-space:nowrap}
   .row__act{flex:none; display:flex; align-items:center; gap:6px}
   .grp{padding:12px 14px; display:flex; flex-direction:column; gap:8px}
@@ -429,7 +431,7 @@ const MENU = [
    {
     "grp": "g_syrup",
     "nm": "Сироп",
-    "ds": "добавка в напиток · выбери вкус",
+    "ds": "добавка в напиток · выбери вкус · Напишите позже в комментариях, куда добавить",
     "opts": [
      {
       "id": "syrBanana",
@@ -760,7 +762,7 @@ const MENU = [
    {
     "id": "iceBall",
     "nm": "Шарик мороженого 50 г",
-    "ds": "",
+    "ds": "Напишите позже в комментариях, куда добавить",
     "pr": 100
    }
   ]
@@ -952,6 +954,11 @@ const MENU = [
       "id": "chLime",
       "nm": "лайм",
       "pr": 250
+     },
+     {
+      "id": "chPecan",
+      "nm": "кленовый пекан",
+      "pr": 220
      }
     ]
    },
@@ -1032,7 +1039,7 @@ const MENU = [
   ]
  },
  {
-  "cat": "Вода, соки, энергетики",
+  "cat": "Готовые напитки",
   "items": [
    {
     "id": "water",
@@ -1075,6 +1082,43 @@ const MENU = [
       "id": "rjMango",
       "nm": "сок манго",
       "pr": 150
+     }
+    ]
+   },
+   {
+    "grp": "g_limonad",
+    "nm": "Лимонад ЭТИКА 0,33 л",
+    "ds": "выбери вкус",
+    "opts": [
+     {
+      "id": "limOrange",
+      "nm": "апельсин, клюква, корица",
+      "pr": 190
+     },
+     {
+      "id": "limGrapefruit",
+      "nm": "грейпфрут, клубника, иланг-иланг",
+      "pr": 190
+     },
+     {
+      "id": "limLemon",
+      "nm": "лимон, смородина, лаванда",
+      "pr": 190
+     },
+     {
+      "id": "limPineapple",
+      "nm": "ананас, облепиха, груша",
+      "pr": 190
+     },
+     {
+      "id": "limBlackberry",
+      "nm": "ежевика, яблоко, можжевельник",
+      "pr": 190
+     },
+     {
+      "id": "limMango",
+      "nm": "манго, персик, киви",
+      "pr": 190
      }
     ]
    }
@@ -1214,7 +1258,9 @@ function stepper(id){
 function renderItem(i){
   const q = ITEM[i.id].qty;
   return '<div class="row">'
-    + '<div class="row__name">'+i.nm+'</div>'
+    + '<div class="row__main"><div class="row__name">'+i.nm+'</div>'
+    + (i.ds ? '<div class="row__ds">'+i.ds+'</div>' : '')
+    + '</div>'
     + '<div class="row__price">'+i.pr+' ₽</div>'
     + '<div class="row__act">'+(q>0 ? stepper(i.id) : '<button class="btn-add" data-act="inc" data-id="'+i.id+'">+</button>')+'</div>'
     + '</div>';
