@@ -84,6 +84,7 @@
     font-family:'Cormorant Garamond',serif; font-weight:600; font-size:23px;
     letter-spacing:.01em; color:var(--olive-d); margin:0 0 10px;
   }
+  .cat__note{font-size:12.5px; color:var(--muted); margin:-4px 0 10px; line-height:1.35}
   .grid{display:block}
   @media (min-width:900px){ .grid{display:grid; grid-template-columns:1fr 1fr; gap:0 12px} }
   .row{
@@ -431,7 +432,7 @@ const MENU = [
    {
     "grp": "g_syrup",
     "nm": "Сироп",
-    "ds": "добавка в напиток · выбери вкус · Напишите позже в комментариях, куда добавить",
+    "ds": "добавка в напиток · выбери вкус",
     "opts": [
      {
       "id": "syrBanana",
@@ -659,7 +660,8 @@ const MENU = [
      }
     ]
    }
-  ]
+  ],
+  "note": "Напишите позже в комментариях, куда добавить"
  },
  {
   "cat": "Летние напитки",
@@ -1293,7 +1295,9 @@ function renderMenu(filter){
       return hay.toLowerCase().indexOf(q) >= 0;
     });
     if(!items.length) return;
-    html += '<section class="cat" id="cat-'+ci+'"><h2>'+c.cat+'</h2><div class="grid">'
+    html += '<section class="cat" id="cat-'+ci+'"><h2>'+c.cat+'</h2>'
+      + (c.note ? '<div class="cat__note">'+c.note+'</div>' : '')
+      + '<div class="grid">'
       + items.map(function(i){ return i.opts ? renderGroup(i) : renderItem(i); }).join('')
       + '</div></section>';
   });
